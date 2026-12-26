@@ -5,11 +5,21 @@ const preview = document.querySelector('#preview');
 const status = document.querySelector('#status');
 const svgButton = document.querySelector('#svg');
 const pngButton = document.querySelector('#png');
+const nfcHelp = document.querySelector('#nfc-help');
+const nfcButton = document.querySelector('#nfc-write');
+const nfcStatus = document.querySelector('#nfc-status');
+const canWriteNfc = window.isSecureContext && window.top === window &&
+  typeof window.NDEFReader?.prototype.write === 'function';
 let code;
 let svg;
+let nfcWrite;
+
+function selectedUrl() {
+  return origin + link.value;
+}
 
 function generate() {
-  const url = origin + link.value;
+  const url = selectedUrl();
   document.querySelector('#url').textContent = url;
   preview.replaceChildren();
   svgButton.disabled = pngButton.disabled = true;
@@ -71,5 +81,55 @@ pngButton.addEventListener('click', () => {
   }, 'image/png');
 });
 
-link.addEventListener('change', generate);
-generate();
+nfcHelp.textContent = canWriteNfc
+  ? 'Turn on NFC and use a writable NFC tag. Writing replaces any content already on the tag.'
+  : 'To write a tag, open the live QR page directly in Chrome on an Android phone with NFC.';
+nfcButton.disabled = !canWriteNfc;
+
+nfcButton.addEventListener('click', async () => {
+  if (nfcWrite) {
+    nfcWrite.abort();
+    nfcButton.disabled = true;
+    nfcStatus.textContent = 'Write canceled.';
+    return;
+  }
+  if (!canWriteNfc) return;
+
+  const controller = new AbortController();
+  nfcWrite = controller;
+  nfcButton.textContent = 'Cancel NFC write';
+  nfcStatus.textContent = 'Allow NFC access if prompted, then hold the back of your phone against the tag.';
+  try {
+    await new window.NDEFReader().write({
+      records: [{ recordType: 'url', data: selectedUrl() }],
+    }, { overwrite: true, signal: controller.signal });
+    if (!controller.signal.aborted) {
+      nfcStatus.textContent = 'Link written. Move your phone away, then tap the tag again to test it.';
+    }
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    if (error.name === 'NotAllowedError') {
+      nfcStatus.textContent = 'Allow NFC access in Chrome’s site settings and try again.';
+    } else if (error.name === 'NotReadableError' || error.name === 'NotSupportedError') {
+      nfcStatus.textContent = 'Check that NFC is on and that your phone and tag support NFC writing.';
+    } else {
+      nfcStatus.textContent = 'Could not write the tag. Check that it is writable and hold your phone against it again.';
+    }
+  } finally {
+    nfcWrite = undefined;
+    nfcButton.textContent = 'Write NFC tag';
+    nfcButton.disabled = false;
+  }
+});
+
+function updateSelection() {
+  if (nfcWrite) {
+    nfcWrite.abort();
+    nfcButton.disabled = true;
+  }
+  nfcStatus.textContent = '';
+  generate();
+}
+
+link.addEventListener('change', updateSelection);
+updateSelection();

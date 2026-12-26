@@ -13,7 +13,7 @@
     <main>
       <p class="eyebrow">Bay Compassion</p>
       <h1>Generate a QR code</h1>
-      <p>Choose a link, then download its QR code for your cards, flyers, or placards.</p>
+      <p>Choose a link to download its QR code or write it to an NFC tag.</p>
       <label for="link">Link</label>
       <!-- Keep these paths in sync with public/_redirects. -->
       <select id="link">
@@ -22,11 +22,17 @@
         <option value="/food-market/flyer-baypoint">Food market · Bay Point flyers</option>
         <option value="/food-market/website">Food market · website</option>
         <option value="/food-market/placard">Food market · 3D-printed placards</option>
+        <option value="/food-market/nfc-placard">Food market · NFC placards</option>
         <option value="/food-market">Food market · general link</option>
         <option value="/food-market/backup">Food market · backup visitor link</option>
         <option value="/">Home</option>
       </select>
       <p id="url" class="url"></p>
+      <section aria-label="NFC tag writing">
+        <p id="nfc-help" class="note"></p>
+        <button id="nfc-write" type="button" aria-describedby="nfc-help" disabled>Write NFC tag</button>
+        <p id="nfc-status" class="note" role="status"></p>
+      </section>
       <div id="preview" aria-label="QR code preview"></div>
       <p id="status" role="status">Loading QR code…</p>
       <div class="downloads">
@@ -35,7 +41,7 @@
       </div>
       <p class="note">SVG stays sharp at any print size. PNG works well in most editors.
         Keep the white border and scan a test print before printing a batch.</p>
-      <noscript><p>Enable JavaScript to generate QR codes.</p></noscript>
+      <noscript><p>Enable JavaScript to generate QR codes or write NFC tags.</p></noscript>
     </main>
   </body>
 </html>

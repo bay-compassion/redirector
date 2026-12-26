@@ -69,6 +69,16 @@ utm_source=printed_placard&utm_medium=offline&utm_campaign=food_market
 Select **Food market · 3D-printed placards** in the QR generator to download
 the placard code. This keeps placard attribution separate from cards and flyers.
 
+Encode `https://go.thebaycompassion.org/food-market/nfc-placard` on NFC tags.
+It shares the 3D-printed placard destination and attribution.
+
+### NFC tags
+
+On an NFC-enabled Android phone, open `https://go.thebaycompassion.org/qr/` in
+Chrome. Choose any link from the dropdown and tap **Write NFC tag**. Allow
+NFC access if prompted, then hold the phone against a writable NFC tag until the
+page confirms the write. This replaces any content already on the tag.
+
 ### QR codes
 
 After deployment, open `https://go.thebaycompassion.org/qr/` to preview and
@@ -116,7 +126,7 @@ as **Food market · backup visitor link**.
 
 Switching modes updates `/food-market`, `/food-market/flyer`,
 `/food-market/flyer-baypoint`, `/food-market/website`, `/food-market/card`,
-`/food-market/placard`, and `/` together. QR codes keep
+`/food-market/placard`, `/food-market/nfc-placard`, and `/` together. QR codes keep
 their permanent URLs. In either backup mode, these links redirect to
 `/food-market/backup`, which redirects to the selected QRQ queue. For example:
 
